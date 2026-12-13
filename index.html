@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E2A47">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>ManyHawk Strike</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="splash">
+  <img src="img/splash.jpg" alt="">
+  <div class="splash-title"><h1>ManyHawk <span>Strike</span></h1></div>
+</div>
+
+<div id="map" aria-label="Chart"></div>
+
+<header id="tidebar">
+  <div id="tideNow">Tide: loading…</div>
+  <div id="gpsState" class="muted">GPS: waiting</div>
+</header>
+<div id="banner" hidden></div>
+
+<div class="fab-col">
+  <button id="btnCentre" class="fab" title="Centre on boat" aria-label="Centre on boat">◎</button>
+</div>
+
+<div id="actions">
+  <button id="btnMark" class="big gold">📍 Mark spot</button>
+  <button id="btnCatch" class="big coral">🐟 Log catch</button>
+</div>
+
+<nav id="nav">
+  <button data-view="chart" class="on">Chart</button>
+  <button data-view="log">Log</button>
+  <button data-view="settings">Settings</button>
+</nav>
+
+<section id="sheet" hidden>
+  <div class="sheet-head"><button class="back" aria-label="Back">‹</button><h2></h2></div>
+  <div class="sheet-body"></div>
+</section>
+
+<div id="modal" hidden><div class="modal-box"><p></p><div class="row"><button class="btn ghost" data-a="no">Cancel</button><button class="btn coral" data-a="yes">OK</button></div></div></div>
+<div id="toast"></div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

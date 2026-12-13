@@ -1,0 +1,16 @@
+{
+  "name": "ManyHawk Strike",
+  "short_name": "ManyHawk",
+  "description": "Steve's private fishing log: spots, catches, tides and weather, offline on the Firth of Thames.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#041124",
+  "theme_color": "#0E2A47",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
