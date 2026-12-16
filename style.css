@@ -23,14 +23,21 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .leaflet-container { background: #10324f; }
 
 #tidebar { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 10px 14px;
-  background: linear-gradient(var(--navy), rgba(14,42,71,.88)); display: flex; justify-content: space-between;
-  align-items: center; gap: 10px; font-weight: 700; border-bottom: 2px solid var(--sea); }
+  background: linear-gradient(var(--navy), rgba(14,42,71,.88)); font-weight: 700; border-bottom: 2px solid var(--sea); }
 #tideNow { font-size: 17px; }
-#gpsState { font-size: 13px; font-weight: 600; text-align: right; }
-#banner { position: fixed; top: 52px; left: 10px; right: 10px; z-index: 1000; background: var(--gold); color: #1b1203;
-  border-radius: 10px; padding: 8px 12px; font-weight: 700; font-size: 15px; }
+#hud { position: fixed; top: 54px; left: 10px; right: 10px; z-index: 1000; display: flex; justify-content: space-between;
+  align-items: flex-start; gap: 10px; pointer-events: none; }
+#hud > * { pointer-events: auto; }
+#banner { background: var(--gold); color: #1b1203; border: 0; border-radius: 10px; padding: 8px 14px;
+  font-weight: 800; font-size: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.4); }
+#banner[hidden] { display: block; visibility: hidden; }
+#speed { margin-left: auto; background: rgba(14,42,71,.9); border: 2px solid var(--gold); border-radius: 14px;
+  padding: 4px 12px 6px; text-align: right; box-shadow: 0 2px 10px rgba(0,0,0,.4); }
+#spd { font-size: 44px; line-height: 1.05; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
+#speed .unit { font-size: 16px; font-weight: 800; color: var(--gold); margin-left: 4px; }
+#gpsState { font-size: 12px; font-weight: 600; color: var(--muted); }
 
-.fab-col { position: fixed; right: 12px; top: 110px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
+.fab-col { position: fixed; right: 12px; top: 150px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
 .fab { width: 54px; height: 54px; border-radius: 50%; border: 2px solid var(--gold); background: var(--navy);
   font-size: 26px; color: var(--gold); box-shadow: 0 2px 10px rgba(0,0,0,.4); }
 .fab.on { background: var(--gold); color: var(--navy); }

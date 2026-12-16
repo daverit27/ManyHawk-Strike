@@ -324,7 +324,7 @@ const boatSvg = '<svg viewBox="0 0 34 34"><path d="M17 2 L28 30 L17 24 L6 30 Z" 
 function startGPS() {
   if (!('geolocation' in navigator)) { $('#gpsState').textContent = 'GPS: not available'; return; }
   navigator.geolocation.watchPosition(p => {
-    const c = p.coords;
+    const c = p.coords, prev = pos;
     pos = { lat: c.latitude, lon: c.longitude, acc: c.accuracy, heading: c.heading, speed: c.speed, t: p.timestamp };
     const ll = [pos.lat, pos.lon];
     if (!boatMarker) {
@@ -334,8 +334,11 @@ function startGPS() {
     } else { boatMarker.setLatLng(ll); accCircle.setLatLng(ll).setRadius(pos.acc); }
     const svg = boatMarker.getElement() && boatMarker.getElement().querySelector('svg');
     if (svg && pos.heading != null && !isNaN(pos.heading) && pos.speed > 0.5) svg.style.transform = `rotate(${pos.heading}deg)`;
-    const kn = pos.speed != null ? ` · ${(pos.speed * 1.944).toFixed(1)} kn` : '';
-    $('#gpsState').textContent = `GPS ±${Math.round(pos.acc)} m${kn}`;
+    if ((pos.speed == null || isNaN(pos.speed)) && prev && pos.t - prev.t > 0 && pos.t - prev.t < 30000)
+      pos.speed = distM(prev, pos) / ((pos.t - prev.t) / 1000); // phone gave no speed: work it out
+    const kmh = pos.speed != null && !isNaN(pos.speed) ? pos.speed * 3.6 : null;
+    $('#spd').textContent = kmh == null ? '–' : kmh < 1 ? '0' : kmh < 10 ? kmh.toFixed(1) : Math.round(kmh);
+    $('#gpsState').textContent = `GPS accuracy ±${Math.round(pos.acc)} m`;
     if (follow) map.panTo(ll, { animate: true });
   }, err => {
     $('#gpsState').textContent = err.code === 1 ? 'GPS: permission needed' : 'GPS: searching…';
@@ -365,8 +368,8 @@ async function updateBanner() {
   const b = $('#banner');
   if (change && (!last || change > last)) {
     b.hidden = false;
-    b.textContent = last ? `Not backed up since ${fmtDate(last)}. Tap to back up.` : 'Not backed up yet. Tap to back up.';
-    b.onclick = () => openSheet('settings');
+    b.title = last ? `Last backup ${fmtDate(last)}` : 'Not backed up yet';
+    b.onclick = backupNow;
   } else b.hidden = true;
 }
 

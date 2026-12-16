@@ -1,7 +1,7 @@
 // ManyHawk Strike service worker.
 // The app shell is served from the phone first (fast with weak signal at sea) and refreshed in the background.
 // Chart tiles are kept in their own cache, filled by "Download chart" in Settings.
-const VERSION = 'mh-v1';
+const VERSION = 'mh-v2';
 const SHELL_CACHE = 'mh-shell-' + VERSION;
 const TILE_CACHE = 'mh-tiles';
 const SHELL = [
