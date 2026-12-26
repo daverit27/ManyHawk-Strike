@@ -10,7 +10,7 @@ Both sources are (c) Toitu Te Whenua LINZ, CC BY 4.0. The chart is not for navig
 import json, os, re, subprocess, urllib.parse, urllib.request
 
 UA = {'User-Agent': 'Mozilla/5.0 (ManyHawk-Strike fetch script)'}
-CHART_PAGE = 'https://charts.linz.govt.nz/node/1616'
+CHART_PAGE = 'https://charts.linz.govt.nz/charts/paper-chart/nz533'
 TIDE_PAGES = ['https://www.linz.govt.nz/node/10906', 'https://www.linz.govt.nz/sea/tides/tide-predictions']
 YEARS = [2026, 2027]
 ZOOMS = os.environ.get('ZOOMS', '9-15')
@@ -67,7 +67,8 @@ def fetch_chart():
              or re.search(r'download|/files/|533', h, re.I)]
     report.append('- Chart page candidate links:\n' + '\n'.join(f'  - {h}' for h in dict.fromkeys(cands)) if cands
                   else f'- Chart page had no candidate links ({len(all_links)} links in total)')
-    tifs = [h for h in cands if re.search(r'\.(tiff?|zip)($|\?)', h, re.I)]
+    tifs = [h for h in cands if re.search(r'\.tiff?($|\?)', h, re.I)] or \
+           [h for h in cands if re.search(r'533.*\.zip($|\?)', h, re.I)]
     if not tifs:
         return
     url = tifs[0]

@@ -4,7 +4,7 @@ window.MH_CONFIG = {
   // LINZ Data Service (data.linz.govt.nz): a free API key, and the layer id of
   // "Chart NZ 533 Firth of Thames" (the number in the layer's web address).
   ldsKey: '',
-  chartLayerId: '',
+  chartLayerId: '51278', // Chart NZ 533 Firth of Thames on data.linz.govt.nz
 
   // LINZ Basemaps (basemaps.linz.govt.nz) API key for the aerial photo layer.
   // Left blank, the app tries without a key.
