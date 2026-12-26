@@ -43,8 +43,8 @@ def fetch_tides():
         candidates.append(f'https://static.charts.linz.govt.nz/tide-tables/maj-ports/csv/Thames%20{y}.csv')
         for url in candidates:
             try:
-                _, data = get(url)
-                text = data.decode('utf-8', 'replace')
+                _, data = get(url.replace(' ', '%20'))
+                text = data.decode('utf-8-sig', 'replace')
                 if not re.search(r'^\s*\d{1,2},\s*\w+,\s*\d{1,2},\s*\d{4},', text, re.M):
                     report.append(f'- {url}: downloaded but does not look like a tide CSV')
                     continue
@@ -62,12 +62,22 @@ def run(cmd):
     return subprocess.run(cmd, check=True, capture_output=True, text=True).stdout
 
 def fetch_chart():
-    tifs = [h for h in links(CHART_PAGE) if re.search(r'\.tiff?($|\?)', h, re.I)]
-    report.append(f'- Chart page links that look like TIFFs: {tifs or "none"}')
+    all_links = links(CHART_PAGE)
+    cands = [h for h in all_links if re.search(r'\.(tiff?|zip)($|\?)', h, re.I)
+             or re.search(r'download|/files/|533', h, re.I)]
+    report.append('- Chart page candidate links:\n' + '\n'.join(f'  - {h}' for h in dict.fromkeys(cands)) if cands
+                  else f'- Chart page had no candidate links ({len(all_links)} links in total)')
+    tifs = [h for h in cands if re.search(r'\.(tiff?|zip)($|\?)', h, re.I)]
     if not tifs:
         return
     url = tifs[0]
     _, data = get(url)
+    if url.lower().split('?')[0].endswith('.zip'):
+        import io, zipfile
+        z = zipfile.ZipFile(io.BytesIO(data))
+        names = [n for n in z.namelist() if re.search(r'\.tiff?$', n, re.I)]
+        report.append(f'- Zip contents: {z.namelist()}')
+        data = z.read(names[0])
     with open('/tmp/nz533.tif', 'wb') as f:
         f.write(data)
     report.append(f'- Chart downloaded from {url} ({len(data) // 1024} KB)')
