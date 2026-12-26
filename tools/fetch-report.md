@@ -16,8 +16,4 @@ Based on constituent set with reference date:,01-Jul-2013
 Local Std or Daylight Time,Tidal heights in metres.
 1,Fr,1,2027,02:23,3.5,08:26,1.1,14:46,3.5,21:01,1.0
 ```
-- Chart page candidate links:
-  - https://charts.linz.govt.nz/cfstatic/charts/NTM-ED25-2026.zip
-  - https://charts.linz.govt.nz/cfstatic/charts/NTM-ED1-ED25-2026.zip
-- Zip contents: ['NTM ED25 2026/', 'NTM ED25 2026/NZ Cumulative List.pdf', 'NTM ED25 2026/NZ Notice to Mariners Current Edition 20261211-nz25-088089.pdf', 'NTM ED25 2026/NZ Temporary and Preliminary Notices in Force.pdf']
-- fetch_chart failed: list index out of range
+- Chart page had no candidate links (0 links in total)
