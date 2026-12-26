@@ -299,18 +299,30 @@ async function photoURL(id) {
 
 /* ---------- Map ---------- */
 let map, boatMarker, accCircle, follow = true, pos = null, spotLayer;
+let localChart = null; // chart/chart.json, built from LINZ NZ 533 by tools/fetch_linz.py
+async function loadLocalChart() {
+  try { const r = await fetch('chart/chart.json'); if (r.ok) localChart = await r.json(); } catch (e) { /* offline, first run */ }
+  if (localChart) await DB.meta('localChart', localChart); else localChart = (await DB.meta('localChart')) || null;
+}
 const tileUrls = {
-  chart() { const v = Settings.v; return v.ldsKey && v.chartLayerId ? `https://tiles-a.data-cdn.linz.govt.nz/services;key=${v.ldsKey}/tiles/v4/layer=${v.chartLayerId}/EPSG:3857/{z}/{x}/{y}.png` : null; },
+  chart() { if (localChart) return 'chart/{z}/{x}/{y}.png';
+    const v = Settings.v; return v.ldsKey && v.chartLayerId ? `https://tiles-a.data-cdn.linz.govt.nz/services;key=${v.ldsKey}/tiles/v4/layer=${v.chartLayerId}/EPSG:3857/{z}/{x}/{y}.png` : null; },
   aerial() { const k = Settings.v.basemapsKey; return `https://basemaps.linz.govt.nz/v1/tiles/aerial/WebMercatorQuad/{z}/{x}/{y}.webp${k ? '?api=' + k : ''}`; },
 };
-let baseLayer;
+let baseLayer, chartLayer;
 function setBaseLayer() {
-  if (baseLayer) map.removeLayer(baseLayer);
-  const want = Settings.v.layer === 'chart' && tileUrls.chart() ? 'chart' : 'aerial';
-  const url = tileUrls[want]();
-  baseLayer = L.tileLayer(url, { maxNativeZoom: CFG.maxZoom, maxZoom: 18, minZoom: 7, crossOrigin: false,
-    attribution: want === 'chart' ? 'Chart NZ 533 © LINZ CC BY 4.0 · Not for navigation' : 'Aerial © LINZ CC BY 4.0' }).addTo(map);
-  baseLayer.bringToBack();
+  // Aerial photo underneath; the nautical chart on top (its edges are see-through).
+  if (!baseLayer) baseLayer = L.tileLayer(tileUrls.aerial(), { maxNativeZoom: CFG.maxZoom, maxZoom: 18, minZoom: 7,
+    attribution: 'Aerial © LINZ CC BY 4.0' }).addTo(map);
+  else baseLayer.setUrl(tileUrls.aerial());
+  if (chartLayer) { map.removeLayer(chartLayer); chartLayer = null; }
+  const url = tileUrls.chart();
+  if (Settings.v.layer === 'chart' && url) {
+    const maxNative = localChart ? +String(localChart.zooms).split('-').pop() : CFG.maxZoom;
+    chartLayer = L.tileLayer(url, { maxNativeZoom: maxNative, maxZoom: 18, minZoom: 7,
+      bounds: localChart ? localChart.bounds : undefined,
+      attribution: 'Chart NZ 533 © Toitū Te Whenua LINZ, CC BY 4.0 · Not for navigation' }).addTo(map);
+  }
 }
 function initMap() {
   map = L.map('map', { zoomControl: false, attributionControl: true }).setView(CFG.home, 12);
@@ -670,7 +682,7 @@ function tileList() {
 async function downloadTiles(body) {
   if (!navigator.onLine) { toast('Needs internet (Wi-Fi at home)'); return; }
   const templates = [tileUrls.chart(), tileUrls.aerial()].filter(Boolean);
-  if (!tileUrls.chart()) toast('No chart key yet: saving aerial photos only', 3500);
+  if (!tileUrls.chart()) toast('No chart yet: saving aerial photos only', 3500);
   const list = tileList();
   const jobs = [];
   for (const tpl of templates) for (const t of list) jobs.push(tpl.replace('{z}', t.z).replace('{x}', t.x).replace('{y}', t.y));
@@ -738,6 +750,7 @@ async function start() {
   const splashUntil = Date.now() + 1500;
   await DB.open();
   await Settings.load();
+  await loadLocalChart();
   applyScreen();
   initMap();
   await drawSpots();
