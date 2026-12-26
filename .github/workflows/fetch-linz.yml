@@ -1,0 +1,25 @@
+name: Fetch LINZ chart and tides
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - tools/fetch_linz.py
+      - .github/workflows/fetch-linz.yml
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GDAL
+        run: sudo apt-get update && sudo apt-get install -y gdal-bin python3-gdal
+      - name: Download and build tiles
+        run: python3 tools/fetch_linz.py
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tides chart tools/fetch-report.md || true
+          git commit -m "Add LINZ chart NZ 533 tiles and Thames tides (CC BY 4.0)" || echo "nothing to commit"
+          git push
